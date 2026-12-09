@@ -1,0 +1,7 @@
+SmartPointers/
+x64/
+*.png
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
