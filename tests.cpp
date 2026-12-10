@@ -2,7 +2,8 @@
 #include <iostream>
 #include <memory>
 
-#include "smart_pointers.h"
+#include "unique_ptr.h"
+#include "shared_ptr.h"
 
 // **************** Вспомогательные типы ***************
 struct Base {
@@ -12,7 +13,7 @@ struct Base {
 };
 
 struct Derived : Base {
-    explicit Derived(int value) : value(value) { }
+    explicit Derived(int value) : value(value) {}
 
     int get_value() const override { return value; }
 
@@ -264,12 +265,12 @@ void test_unique_to_shared() {
 }
 
 
-// **************** UniquePtrArr ***************
+// **************** UniquePtr<T[]> ***************
 void test_unique_ptr_array() {
     assert(Tracker::alive_count == 0);
 
     {
-        UniquePtrArr<Tracker> arr(new Tracker[5]{
+        UniquePtr<Tracker[]> arr(new Tracker[5]{
             Tracker(1),
             Tracker(2),
             Tracker(3),
@@ -288,13 +289,13 @@ void test_unique_ptr_array() {
 
 void test_unique_ptr_array_move() {
     {
-        UniquePtrArr<int> first(new int[3]);
+        UniquePtr<int[]> first(new int[3]);
 
         first[0] = 10;
         first[1] = 20;
         first[2] = 30;
 
-        UniquePtrArr<int> second(std::move(first));
+        UniquePtr<int[]> second(std::move(first));
 
         assert(!first);
         assert(second);
@@ -307,7 +308,7 @@ void test_unique_ptr_array_move() {
 
 void test_unique_ptr_array_reset() {
     {
-        UniquePtrArr<int> arr(new int[3]);
+        UniquePtr<int[]> arr(new int[3]);
 
         arr[0] = 1;
         arr[1] = 2;
@@ -323,16 +324,16 @@ void test_unique_ptr_array_reset() {
     }
 }
 
-// **************** SharedPtrArr ***************
+// **************** SharedPtr<T[]> ***************
 void test_shared_ptr_array() {
     {
-        SharedPtrArr<int> first(new int[3]);
+        SharedPtr<int[]> first(new int[3]);
 
         first[0] = 100;
         first[1] = 200;
         first[2] = 300;
 
-        SharedPtrArr<int> second = first;
+        SharedPtr<int[]> second = first;
 
         assert(first.use_count() == 2);
         assert(second.use_count() == 2);
@@ -345,11 +346,11 @@ void test_shared_ptr_array() {
 
 void test_shared_ptr_array_reset() {
     {
-        SharedPtrArr<int> first(new int[3]);
+        SharedPtr<int[]> first(new int[3]);
 
         first[0] = 1;
 
-        SharedPtrArr<int> second = first;
+        SharedPtr<int[]> second = first;
 
         first.reset();
 
@@ -372,14 +373,14 @@ struct DerivedArr : BaseArr {
 
 void test_unique_ptr_array_polymorphism() {
     {
-        UniquePtrArr<DerivedArr> derived(new DerivedArr[3]);
+        UniquePtr<DerivedArr[]> derived(new DerivedArr[3]);
         derived[0].derived_value = 10;
         derived[1].derived_value = 20;
         derived[2].derived_value = 30;
 
         DerivedArr* original = derived.get();
 
-        UniquePtrArr<BaseArr> base(std::move(derived));
+        UniquePtr<BaseArr[]> base(std::move(derived));
 
         assert(!derived);
         assert(base);
@@ -389,10 +390,10 @@ void test_unique_ptr_array_polymorphism() {
 
 void test_shared_ptr_array_polymorphism_copy() {
     {
-        SharedPtrArr<DerivedArr> derived(new DerivedArr[2]);
+        SharedPtr<DerivedArr[]> derived(new DerivedArr[2]);
         derived[0].derived_value = 1;
 
-        SharedPtrArr<BaseArr> base(derived);
+        SharedPtr<BaseArr[]> base(derived);
 
         assert(derived.use_count() == 2);
         assert(base.use_count() == 2);
@@ -402,9 +403,9 @@ void test_shared_ptr_array_polymorphism_copy() {
 
 void test_shared_ptr_array_polymorphism_move() {
     {
-        SharedPtrArr<DerivedArr> derived(new DerivedArr[2]);
+        SharedPtr<DerivedArr[]> derived(new DerivedArr[2]);
 
-        SharedPtrArr<BaseArr> base(std::move(derived));
+        SharedPtr<BaseArr[]> base(std::move(derived));
 
         assert(!derived);
         assert(derived.use_count() == 0);
@@ -415,8 +416,8 @@ void test_shared_ptr_array_polymorphism_move() {
 
 void test_unique_ptr_array_polymorphism_assignment() {
     {
-        UniquePtrArr<DerivedArr> derived(new DerivedArr[2]);
-        UniquePtrArr<BaseArr> base;
+        UniquePtr<DerivedArr[]> derived(new DerivedArr[2]);
+        UniquePtr<BaseArr[]> base;
 
         base = std::move(derived);
 
@@ -427,8 +428,8 @@ void test_unique_ptr_array_polymorphism_assignment() {
 
 void test_shared_ptr_array_polymorphism_assignment() {
     {
-        SharedPtrArr<DerivedArr> derived(new DerivedArr[2]);
-        SharedPtrArr<BaseArr> base;
+        SharedPtr<DerivedArr[]> derived(new DerivedArr[2]);
+        SharedPtr<BaseArr[]> base;
 
         base = derived;
 

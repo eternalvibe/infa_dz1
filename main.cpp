@@ -2,6 +2,9 @@
 #include <clocale>
 #include <limits>
 
+#include "unique_ptr.h"
+#include "shared_ptr.h"
+
 void run_functional_tests();
 void run_time_benchmarks();
 void run_memory_benchmarks();
