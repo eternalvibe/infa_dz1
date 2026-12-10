@@ -1,5 +1,6 @@
 SmartPointers/
 x64/
+*.csv
 *.png
 *.sln
 *.vcxproj
